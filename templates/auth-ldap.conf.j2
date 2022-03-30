@@ -1,0 +1,17 @@
+<LDAP>
+  URL {{ item.ldap.url }}
+  Timeout 15
+  TLSEnable false
+  TLSCACertDir /etc/ssl/certs
+{% if item.ldap.certificate_file is defined %}
+  TLSCertFile {{ ovpn_path }}/auth/{{ item.ldap.certificate_file }}
+{% endif %}
+{% if item.ldap.certificate_key is defined %}
+  TLSKeyFile  {{ ovpn_path }}/auth/{{ item.ldap.certificate_key }}
+{% endif %}
+</LDAP>
+<Authorization>
+  BaseDN {{ item.ldap.domain }}
+  SearchFilter "{{ item.ldap.group |default('(uid=%u)') }}" # (or choose your own LDAP filter for users)
+  RequireGroup false
+</Authorization>

@@ -1,0 +1,12 @@
+---
+
+- name: restart openvpn
+  service:
+    name: "openvpn-server@{{item.name}}"
+    state: restarted
+  with_items: "{{vpn_list}}"
+  
+  
+- name: ip forward
+  command: sysctl -p /etc/sysctl.conf
+

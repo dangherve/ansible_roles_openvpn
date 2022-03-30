@@ -1,0 +1,12 @@
+---
+
+openvpn_packages:
+  - openvpn
+  - easy-rsa
+
+openvpn_ldap_packages:
+    - openvpn-auth-ldap
+
+
+uuid_packages:
+  - uuid
