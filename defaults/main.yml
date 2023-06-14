@@ -1,0 +1,5 @@
+vpn_client_list: []
+#    - server: vpnmtl
+#      vpn: montreal
+#      port: 22
+

@@ -185,47 +185,6 @@
     state: started
   with_items: "{{vpn_list}}"
 
-- name: Create client configuration
-  command: "create_vpn_user.sh  {{ServeurName}} X {{item.vpn}} {{ip}}"
-  delegate_to: "{{item.server}}"
-  args:
-    creates: "{{ovpn_path}}/client/{{item.server}}"
-  with_items: "{{vpn_client_list}}"
 
-- name: start client conf
-  service:
-    name: "openvpn-client@{{item.vpn}}"
-    state: started
-  with_items: "{{vpn_client_list}}"
 
-- name: get hostname
-  shell: hostname
-  register: result
-  delegate_to: "127.0.0.1"
-
-- name: Create local client configuration
-  command: "create_vpn_user.sh {{result.stdout}} X {{item.name}} X "
-  with_items: "{{vpn_list}}"
-
-- name: fetch vpn file
-  fetch:
-    src: "/tmp/{{result.stdout}}{{item.name}}.conf"
-    dest: "/tmp/{{item.name}}.conf"
-    flat: true
-  with_items: "{{vpn_list}}"
-
-- name: move vpn file
-  copy:
-    remote_src: TRUE
-    src: "/tmp/{{item.name}}.conf"
-    dest: "{{ovpn_path}}/client/{{item.name}}.conf"
-  with_items: "{{vpn_list}}"
-  delegate_to: "root@127.0.0.1"
-
-- name: start local client conf
-  service:
-    name: "openvpn-client@{{item.name}}"
-    state: started
-  with_items: "{{vpn_list}}"
-  delegate_to: "root@127.0.0.1"
   
