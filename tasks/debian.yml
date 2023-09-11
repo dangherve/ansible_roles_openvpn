@@ -4,6 +4,7 @@
 - name: Install openvpn ldap
   apt: name={{ openvpn_ldap_packages }} state=present update_cache=yes
   when: openvpn_ldap is defined
+
 - name: Install uuid.
   apt: name={{ uuid_packages }} state=present update_cache=yes
 
