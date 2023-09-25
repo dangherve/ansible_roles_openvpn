@@ -175,5 +175,6 @@
   service:
     name: "openvpn-server@{{item.name}}"
     state: started
+    enabled: true
   with_items: "{{vpn_list}}"
 
