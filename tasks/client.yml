@@ -2,6 +2,21 @@
   shell: hostname
   register: result
 
+- name: force regenerate client config server part
+  file:
+   path: "/tmp/{{result.stdout}}{{item.name}}.conf"
+   state: absent
+  delegate_to: "{{item.server}}"
+  with_items: "{{vpn_client_list}}"
+  when: vpn_reset is defined
+
+- name: force regenerate client config client part
+  file:
+    state: absent
+    path: "/etc/openvpn/client/{{item.name}}.conf"
+  with_items: "{{vpn_client_list}}"
+  when: vpn_reset is defined
+
 - name: Create client configuration
   command: "create_vpn_user.sh  {{result.stdout}} X {{item.name}} X"
   delegate_to: "{{item.server}}"
@@ -21,9 +36,9 @@
 - name: move vpn file
   copy:
     src: "/tmp/{{result.stdout}}{{item.name}}.conf"
-    dest: "/etc/openvpn//client/{{item.name}}.conf"
+    dest: "/etc/openvpn/client/{{item.name}}.conf"
   with_items: "{{vpn_client_list}}"
- 
+  notify: restart openvpn client
     
 - name: start client conf
   service:

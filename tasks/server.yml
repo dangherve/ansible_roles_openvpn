@@ -95,6 +95,8 @@
   loop: "{{ vpn_list|flatten(levels=1) }}"
   loop_control:
     index_var: index
+  notify:
+    - renew client
 
 - name: copy ldap key file
   copy:
@@ -112,7 +114,8 @@
     mode: '0600'
   when: item.ldap.certificate_file is defined
   with_items: "{{vpn_list}}"
-- name:
+
+- name: create auth directory
   file:
    path: "{{ovpn_path}}/auth"
    state: directory
