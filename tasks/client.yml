@@ -23,9 +23,8 @@
   args:
     creates: "/tmp/{{result.stdout}}{{item.name}}.conf"
   with_items: "{{vpn_client_list}}"
-  
+
 - name: fetch vpn file
-  run_once: yes
   fetch:
     src: "/tmp/{{result.stdout}}{{item.name}}.conf"
     dest: "/tmp/{{result.stdout}}{{item.name}}.conf"
@@ -39,7 +38,7 @@
     dest: "/etc/openvpn/client/{{item.name}}.conf"
   with_items: "{{vpn_client_list}}"
   notify: restart openvpn client
-    
+
 - name: start client conf
   service:
     name: "openvpn-client@{{item.name}}"
