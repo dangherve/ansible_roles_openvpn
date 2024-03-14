@@ -39,6 +39,39 @@
   with_items: "{{vpn_client_list}}"
   notify: restart openvpn client
 
+- name: remove comment for setenv
+  lineinfile:
+    dest: /etc/openvpn/client/{{item.name}}.conf
+    backup: no
+    regexp: '^#setenv PATH'
+    line: 'setenv PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin # modify by Ansible'
+  with_items: "{{vpn_client_list}}"
+
+- name: remove comment
+  lineinfile:
+    dest: /etc/openvpn/client/{{item.name}}.conf
+    backup: no
+    regexp: '^#up /etc/openvpn/update-systemd-resolved'
+    line: 'up /etc/openvpn/update-systemd-resolved # modify by Ansible'
+  with_items: "{{vpn_client_list}}"
+
+- name: remove comment
+  lineinfile:
+    dest: /etc/openvpn/client/{{item.name}}.conf
+    backup: no
+    regexp: '^#down /etc/openvpn/update-systemd-resolved'
+    line: 'down /etc/openvpn/update-systemd-resolved # modify by Ansible'
+  with_items: "{{vpn_client_list}}"
+
+
+- name: remove comment
+  lineinfile:
+    dest: /etc/openvpn/client/{{item.name}}.conf
+    backup: no
+    regexp: '^#down-pre'
+    line: 'down-pre # modify by Ansible'
+  with_items: "{{vpn_client_list}}"
+
 - name: start client conf
   service:
     name: "openvpn-client@{{item.name}}"

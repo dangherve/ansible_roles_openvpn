@@ -3,6 +3,7 @@
 openvpn_packages:
   - openvpn
   - easy-rsa
+  - openvpn-systemd-resolved
 
 openvpn_ldap_packages:
     - openvpn-auth-ldap
