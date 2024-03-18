@@ -146,12 +146,12 @@
 
 - name: Copy template email file
   copy:
-    src: templates/openvpn/email
+    src: email
     dest: "{{ovpn_path}}/templates/"
 
 - name: Copy setup guide
   copy:
-    src: templates/openvpn/vpn_installation_guide.pdf
+    src: vpn_installation_guide.pdf
     dest: "{{ovpn_path}}/templates/"
 
 - name: Copy vpn script create user
