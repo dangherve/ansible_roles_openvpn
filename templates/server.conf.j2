@@ -29,10 +29,10 @@
 # on the same machine, use a different port
 # number for each one.  You will need to
 # open up this port on your firewall.
-port {{item.port}}
+port {{ item.port }}
 
 # TCP or UDP server?
-proto {{item.proto}}
+proto {{ item.proto }}
 
 # "dev tun" will create a routed IP tunnel,
 # "dev tap" will create an ethernet tunnel.
@@ -48,7 +48,7 @@ proto {{item.proto}}
 # On most systems, the VPN will not function
 # unless you partially or fully disable
 # the firewall for the TUN/TAP interface.
-dev {{item.dev}}
+dev {{ item.dev }}
 
 # Windows needs the TAP-Win32 adapter name
 # from the Network Connections panel if you
@@ -73,17 +73,17 @@ dev {{item.dev}}
 # Any X509 key management system can be used.
 # OpenVPN can also use a PKCS #12 formatted key file
 # (see "pkcs12" directive in man page).
-ca {{ovpn_path}}/ca/{{item.name}}/pki/ca.crt
-cert {{ovpn_path}}/ca/{{item.name}}/pki/issued/{{ServeurName}}.crt
-key {{ovpn_path}}/ca/{{item.name}}/pki/private/{{ServeurName}}.key
+ca {{ ovpn_path }}/ca/{{ item.name }}/pki/ca.crt
+cert {{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ ServeurName }}.crt
+key {{ ovpn_path }}/ca/{{ item.name }}/pki/private/{{ ServeurName }}.key
 
 # check if certifcat has been revoked
-crl-verify {{ovpn_path}}/ca/{{item.name}}/pki/crl.pem
+crl-verify {{ ovpn_path }}/ca/{{ item.name }}/pki/crl.pem
 
 # Diffie hellman parameters.
 # Generate your own with:
 #   openssl dhparam -out dh2048.pem 2048
-dh {{ovpn_path}}/ca/{{item.name}}/pki/dh.pem
+dh {{ ovpn_path }}/ca/{{ item.name }}/pki/dh.pem
 
 # Network topology
 # Should be subnet (addressing via IP)
@@ -99,14 +99,14 @@ dh {{ovpn_path}}/ca/{{item.name}}/pki/dh.pem
 # Each client will be able to reach the server
 # on 10.8.0.1. Comment this line out if you are
 # ethernet bridging. See the man page for more info.
-server {{item.ipRange}} 255.255.255.0
+server {{ item.ipRange }} 255.255.255.0
 
 # Maintain a record of client <-> virtual IP address
 # associations in this file.  If OpenVPN goes down or
 # is restarted, reconnecting clients can be assigned
 # the same virtual IP address from the pool that was
 # previously assigned.
-ifconfig-pool-persist /var/log/openvpn/ipp-{{item.name}}.txt
+ifconfig-pool-persist /var/log/openvpn/ipp-{{ item.name }}.txt
 
 # Configure server mode for ethernet bridging.
 # You must first use your OS's bridging capability
@@ -265,7 +265,7 @@ keepalive 10 120
 # a copy of this key.
 # The second parameter should be '0'
 # on the server and '1' on the clients.
-tls-auth {{ovpn_path}}/ca/{{item.name}}/pki/ta.key 0 # This file is secret
+tls-auth {{ ovpn_path }}/ca/{{ item.name }}/pki/ta.key 0 # This file is secret
 tls-cipher TLS-DHE-RSA-WITH-AES-256-GCM-SHA384
 tls-version-min 1.0
 
@@ -311,7 +311,7 @@ persist-tun
 # Output a short status file showing
 # current connections, truncated
 # and rewritten every minute.
-status /var/log/openvpn/{{item.name}}-status.log
+status /var/log/openvpn/{{ item.name }}-status.log
 
 # By default, log messages will go to the syslog (or
 # on Windows, if running as a service, they will go to
@@ -321,7 +321,7 @@ status /var/log/openvpn/{{item.name}}-status.log
 # while "log-append" will append to it.  Use one
 # or the other (but not both).
 ;log         /var/log/openvpn/openvpn.log
-log-append  /var/log/openvpn/{{item.name}}.log
+log-append  /var/log/openvpn/{{ item.name }}.log
 
 # Set the appropriate level of log
 # file verbosity.
@@ -335,7 +335,7 @@ verb 4
 {% if item.ldap is undefined %}
 # per client access and configs
 ccd-exclusive
-client-config-dir /etc/openvpn/users-enabled/{{item.name}}
+client-config-dir /etc/openvpn/users-enabled/{{ item.name }}
 {% endif %}
 
 # Silence repeating messages.  At most 20
@@ -348,7 +348,7 @@ client-config-dir /etc/openvpn/users-enabled/{{item.name}}
 explicit-exit-notify 1
 
 {% if item.ldap is defined %}
-plugin /usr/lib/openvpn/openvpn-auth-ldap.so /etc/openvpn/auth/{{item.ldap.conf}}
+plugin /usr/lib/openvpn/openvpn-auth-ldap.so /etc/openvpn/auth/{{ item.ldap.conf }}
 verify-client-cert optional
 
 #script-security 2

@@ -2,21 +2,21 @@
 
 - name: restart openvpn
   service:
-    name: "openvpn-server@{{item.name}}"
+    name: "openvpn-server@{{ item.name }}"
     state: restarted
-  with_items: "{{vpn_list}}"
+  with_items: "{{ vpn_list }}"
   
 - name: ip forward
   command: sysctl -p /etc/sysctl.conf
 
 - name: renew client
-  command: "create_vpn_user.sh  {{result.stdout}} X {{item.name}} X"
-  delegate_to: "{{item.server}}"
-  with_items: "{{vpn_client_list}}"
+  command: "create_vpn_user.sh  {{ result.stdout }} X {{ item.name }} X"
+  delegate_to: "{{ item.server }}"
+  with_items: "{{ vpn_client_list }}"
 
 - name: restart openvpn client
   service:
-    name: "openvpn-client@{{item.name}}"
+    name: "openvpn-client@{{ item.name }}"
     state: restarted
-  with_items: "{{vpn_client_list}}"
+  with_items: "{{ vpn_client_list }}"
 

@@ -21,7 +21,7 @@ client
 # On most systems, the VPN will not function
 # unless you partially or fully disable
 # the firewall for the TUN/TAP interface.
-dev {{item.devclient | default("tun") }}
+dev {{ item.devclient | default("tun") }}
 
 # Windows needs the TAP-Win32 adapter name
 # from the Network Connections panel
@@ -33,12 +33,12 @@ dev {{item.devclient | default("tun") }}
 # Are we connecting to a TCP or
 # UDP server?  Use the same setting as
 # on the server.
-proto {{item.proto}}
+proto {{ item.proto }}
 
 # The hostname/IP and port of the server.
 # You can have multiple remote entries
 # to load balance between the servers.
-remote {{dns}} {{item.port}}
+remote {{ dns }} {{ item.port }}
 
 # Choose a random host from the remote
 # list for load-balancing.  Otherwise
@@ -84,7 +84,7 @@ persist-tun
 # for each client.  A single ca
 # file can be used for all clients.
 <ca>
-{{ca_cert['results'][index]['content'] | b64decode}}
+{{ ca_cert['results'][index]['content'] | b64decode }}
 </ca>
 
 <cert>
@@ -116,7 +116,7 @@ remote-cert-tls server
 key-direction 1
 
 <tls-auth>
-{{ tls['results'][index]['content'] | b64decode}}
+{{ tls['results'][index]['content'] | b64decode }}
 </tls-auth>
 
 # Select a cryptographic cipher.
