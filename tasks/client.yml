@@ -79,5 +79,6 @@
   service:
     name: "openvpn-client@{{ item.name }}"
     state: started
+    enabled: yes
   with_items: "{{ vpn_client_list }}"
 
