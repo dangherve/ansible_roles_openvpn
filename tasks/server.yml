@@ -1,4 +1,8 @@
 
+- debug:
+    msg: "*********************************** Reset key ***********************************"
+  when: vpn_reset is defined
+
 - name: Activate ip forward
   lineinfile:
     dest:  /etc/sysctl.conf
@@ -18,7 +22,7 @@
   command: "./easyrsa --batch init-pki"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki"
+#    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki"
   with_items: "{{ vpn_list }}"
 
 - name: easy rsa bug
@@ -31,36 +35,42 @@
   command: "./easyrsa --batch build-ca nopass"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/ca.crt"
   with_items: "{{ vpn_list }}"
+
+#creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/ca.crt"
+
 
 - name: Generates DH (Diffie-Hellman) parameters
   command: "./easyrsa --batch gen-dh"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/dh.pem"
   with_items: "{{ vpn_list }}"
 
+#creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/dh.pem"
+
+
+#reexecute every time to regnerate certifcate in case it expire
 - name: Generates Server key
   command: "./easyrsa --batch gen-req {{ ServeurName }} nopass"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/reqs/{{ ServeurName }}.req"
   with_items: "{{ vpn_list }}"
 
+#reexecute every time to regnerate certifcate in case it expire
 - name: Signed Server key
   command: "./easyrsa --batch sign-req server {{ ServeurName }}"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ ServeurName }}.crt"
   with_items: "{{ vpn_list }}"
 
 - name: Generates TLS auth key
   command: "openvpn --genkey --secret pki/ta.key"
   args:
     chdir:  "{{ ovpn_path }}/ca/{{ item.name }}"
-    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/ta.key"
   with_items: "{{ vpn_list }}"
+
+#creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/ta.key"
+
 
 #reexecute every time to regnerate certifcate in case it expire
 - name: Generates empty revoke key

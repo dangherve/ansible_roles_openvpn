@@ -2,6 +2,11 @@
   shell: hostname
   register: result
 
+- debug:
+    msg: "*********************************** Reset key ***********************************"
+  when: vpn_reset is defined
+
+
 - name: force regenerate client config server part
   file:
    path: "/tmp/{{ result.stdout }}{{ item.name }}.conf"
