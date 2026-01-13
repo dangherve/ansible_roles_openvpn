@@ -1,5 +1,8 @@
 ---
 
+- debug:
+    msg: "************************{{ hostname }}*****************************************"
+
 
 # tasks file for openvpn
 - name: Include variables depending on OS family
@@ -8,9 +11,21 @@
 - include_tasks: debian.yml
   when: ansible_os_family == 'Debian'
 
-- include_tasks: server.yml
-  when: vpn_list is defined
+- include_tasks: ipForward.yml
 
-- include_tasks: client.yml
-  when: vpn_client_list is defined
+
+- include_tasks: servers.yml
+  with_items: "{{ vpn_list }}"
+
+- include_tasks: clientPki.yml
+  args:
+    apply:
+      delegate_to: "{{ item.server }}"
+  with_items: "{{ vpn_client_list }}"
+
+
+- include_tasks: clients.yml
+  with_items: "{{ vpn_client_list }}"
+
+
 

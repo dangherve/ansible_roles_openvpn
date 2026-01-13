@@ -1,0 +1,21 @@
+- debug:
+    msg: "/etc/openvpn/clients/{{ item.name }}/{{ hostname }}.ovpn"
+
+- name: fetch vpn file
+  fetch:
+    src: "/etc/openvpn/clients/{{ item.name }}/{{ hostname }}.ovpn"
+    dest: "/tmp/{{ hostname }}.conf"
+    flat: true
+  delegate_to: "{{ item.server }}"
+
+- name: move vpn file
+  copy:
+    src: "/tmp/{{ hostname }}.conf"
+    dest: "/etc/openvpn/client/{{ item.name }}.conf"
+
+- name: start client conf
+  service:
+    name: "openvpn-client@{{ item.name }}"
+    state: started
+    enabled: yes
+

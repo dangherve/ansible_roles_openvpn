@@ -1,0 +1,95 @@
+
+- debug:
+    msg: "************************{{ item.name }}*****************************************"
+
+- name: Create PKI directory
+  file:
+    path: "{{ ovpn_path }}/ca/{{ item.name }}"
+    state: directory
+    mode: "0700"
+
+- name: Initialize PKI
+  command: >
+    {{ openvpn_easy_rsa_dir }}/easyrsa init-pki
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki"
+
+
+- name: Build CA
+  command: >
+    {{ openvpn_easy_rsa_dir }}/easyrsa --batch build-ca nopass
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/ca.crt"
+
+
+- name: Generate server cert
+  command: >
+    {{ openvpn_easy_rsa_dir }}/easyrsa --batch build-server-full {{ ServeurName }} nopass
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ ServeurName }}.crt"
+
+- name: Generates empty revoke key
+  command: "{{ openvpn_easy_rsa_dir }}/easyrsa gen-crl"
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/crl.pem"
+
+- name: Generate DH params
+  command: >
+    {{ openvpn_easy_rsa_dir }}/easyrsa gen-dh --batch
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/dh.pem"
+
+- name: Generate TLS auth key
+  command: openvpn --genkey --secret ta.key
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/ta.key"
+
+
+- name: Generate TLS auth key
+  command: openvpn --genkey --secret ta.key
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/ta.key"
+
+#- name: copy ldap key file
+#  copy:
+#    src: "{{ item.ldap.certificate_key }}"
+#    dest: "{{ ovpn_path }}/auth/"
+#    mode: '0600'
+#  when: item.ldap.certificate_key is defined
+
+#LDAP
+#- name: copy ldap certificate file
+#  copy:
+#    src: "{{ item.ldap.certificate_file }}"
+#    dest: "{{ ovpn_path }}/auth/"
+#    mode: '0600'
+#  when: item.ldap.certificate_file is defined
+
+#- name: Generate ldap server conf
+#  template:
+#    src: templates/auth-ldap.conf.j2
+#    dest: "{{ ovpn_path }}/auth/{{ item.ldap.conf }}"
+#    mode: 0644
+#    backup: yes
+#  when: item.ldap.conf is defined
+
+- name: Generate server conf
+  template:
+    src: templates/{{ item.template | default("server.conf.j2") }}
+    dest: "{{ ovpn_path }}/server/{{ item.name }}.conf"
+    mode: 0644
+
+- name: start server conf
+  service:
+    name: "openvpn-server@{{ item.name }}"
+    state: started
+    enabled: true
+
+

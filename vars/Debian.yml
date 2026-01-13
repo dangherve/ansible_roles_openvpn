@@ -8,6 +8,7 @@ openvpn_packages:
 openvpn_ldap_packages:
     - openvpn-auth-ldap
 
+openvpn_easy_rsa_dir: /usr/share/easy-rsa
 
 uuid_packages:
   - uuid

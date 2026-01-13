@@ -3,3 +3,5 @@ vpn_client_list: []
 #      vpn: montreal
 #      port: 22
 
+
+vpn_list: []

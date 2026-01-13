@@ -5,9 +5,12 @@
     name: "openvpn-server@{{ item.name }}"
     state: restarted
   with_items: "{{ vpn_list }}"
-  
+
 - name: ip forward
   command: sysctl -p /etc/sysctl.conf
+
+- name: ip forward trixie
+  command: sysctl -p /etc/sysctl.d/ip_forward.conf
 
 - name: renew client
   command: "create_vpn_user.sh  {{ result.stdout }} X {{ item.name }} X"

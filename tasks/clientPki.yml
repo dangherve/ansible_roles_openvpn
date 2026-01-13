@@ -1,0 +1,60 @@
+
+- debug:
+    msg: "************************{{ item.name }}*****************************************"
+
+
+- name: Generate client certificates
+  command: >
+    {{ openvpn_easy_rsa_dir }}/easyrsa --batch build-client-full {{ hostname }} nopass
+  args:
+    chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
+    creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ hostname }}.crt"
+
+
+- name: Create client config directory
+  file:
+    path: "/etc/openvpn/clients/{{ item.name }}"
+    state: directory
+    mode: "0750"
+
+
+- name: Read CA cert
+  slurp:
+    src: /etc/openvpn/ca/{{ item.name }}/pki/ca.crt
+  register: ca_crt
+
+- name: Read {{ item.name }} cert
+  slurp:
+    src: "{{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ hostname }}.crt"
+  register: crt
+
+- name: Read {{ item.name }} key
+  slurp:
+    src: "{{ ovpn_path }}/ca/{{ item.name }}/pki/private/{{ hostname }}.key"
+  register: key
+
+- name: Read TA key
+  slurp:
+    src: "{{ ovpn_path }}/ca/{{ item.name }}/ta.key"
+  register: ta
+
+- name: Generate .ovpn client files
+  template:
+    src: client.template.j2
+    dest: "{{ ovpn_path }}/clients/{{ item.name }}/{{ hostname }}.ovpn"
+    mode: "0600"
+
+- debug:
+    msg: "/etc/openvpn/users-enabled/{{ item.name }}/{{ hostname }}"
+
+- name: request static ip
+  lineinfile:
+    dest:  "/etc/openvpn/users-enabled/{{ item.name }}/{{ hostname }}"
+    backup: no
+    create: true
+    regexp: '^ifconfig-push'
+    line: 'ifconfig-push {{ item.ip  }} {{ item.netmask |default("255.255.255.0") }}'
+  when: item.ip is defined
+
+
+

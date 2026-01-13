@@ -1,0 +1,28 @@
+
+- name: Activate ip forward
+  lineinfile:
+    dest:  /etc/sysctl.conf
+    backup: yes
+    regexp: '^net.ipv4.ip_forward'
+    line: 'net.ipv4.ip_forward=1 # modify by Ansible'
+  when:  ansible_distribution_major_version | int < 13
+  notify:
+    - ip forward
+
+
+- name: Activate ip forward after trixie
+  lineinfile:
+    dest: /etc/sysctl.d/ip_forward.conf
+    backup: yes
+    create: true
+    regexp: '^net.ipv4.ip_forward'
+    line: 'net.ipv4.ip_forward=1 # modify by Ansible'
+  when:   ansible_distribution_major_version | int  >= 13
+  notify:
+    - ip forward trixie
+
+
+
+
+
+
