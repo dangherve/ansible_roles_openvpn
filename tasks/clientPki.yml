@@ -56,5 +56,10 @@
     line: 'ifconfig-push {{ item.ip  }} {{ item.netmask |default("255.255.255.0") }}'
   when: item.ip is defined
 
-
-
+- name: block ip in ipp file
+  lineinfile:
+    path:  "/var/log/openvpn/ipp-{{ item.name }}.txt"
+    backup: no
+    create: true
+    line: '{{ hostname }},{{ item.ip  }},'
+  when: item.ip is defined

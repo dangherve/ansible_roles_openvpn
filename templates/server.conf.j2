@@ -4,6 +4,7 @@
 port {{ item.port }}
 proto {{ item.proto }}
 dev {{ item.dev }}
+mode server
 
 user nobody
 group nogroup
@@ -24,38 +25,39 @@ crl-verify {{ ovpn_path }}/ca/{{ item.name }}/pki/crl.pem
 # Modern TLS
 #################################
 dh {{ ovpn_path }}/ca/{{ item.name }}/pki/dh.pem
-
 tls-crypt {{ ovpn_path }}/ca/{{ item.name }}/ta.key
 
 #################################
 # Crypto (OpenVPN ≥ 2.5)
 #################################
-cipher {{ item.cipher | default("AES-256-GCM") }}
-auth {{ item.auth | default("SHA256") }}
+data-ciphers {{ item.cipher | default("AES-256-GCM") }}
+data-ciphers-fallback {{ item.auth | default("AES-256-GCM") }}
 
 #################################
 # Networking
 #################################
-server {{ item.network }}.0 {{ item.netmask |default("255.255.255.0") }}
-ifconfi-pool {{ item.network }}.100 {{ item.network }}.200
 
+topology subnet
+
+server {{ item.network }}.0 {{ item.netmask |default("255.255.255.0") }} nopool
+#ifconfig {{ item.network }} {{ item.netmask |default("255.255.255.0") }}
+ifconfig-pool {{ item.network }}.100 {{ item.network }}.200
 ifconfig-pool-persist /var/log/openvpn/ipp-{{ item.name }}.txt
 
 keepalive 10 120
+{% if "udp" in item.proto  %}
 explicit-exit-notify 1
-
+{% endif %}
 {% if item.routes is defined and item.routes|length > 0 %}
 {% for route in item.routes %}
 #{{ route.name }}
 push "route {{  route.range  }} {{ route.gw }}"
-
 {% endfor %}
 {% endif %}
 
 {% if item.bypassDHCP is defined %}
 push "redirect-gateway def1 bypass-dhcp"
 {% endif %}
-
 
 {% if item.dns_ip is defined %}
 push "dhcp-option DNS {{ item.dns_ip }}"
@@ -78,14 +80,11 @@ plugin /usr/lib/openvpn/openvpn-auth-ldap.so /etc/openvpn/auth/{{ item.ldap.conf
 #tmp-dir /dev/shm
 #username-as-common-name
 #auth-user-pass-verify /etc/openvpn/auth/ldapsearch-auth.sh via-file
-
 {% else%}
 # per client access and configs
 ccd-exclusive
 client-config-dir /etc/openvpn/users-enabled/{{ item.name }}
 {% endif %}
-
-
 
 #################################
 # Hardening
@@ -103,8 +102,3 @@ status /var/log/openvpn/{{ item.name }}-status.log
 log-append  /var/log/openvpn/{{ item.name }}.log
 
 verb 4
-
-
-
-
-

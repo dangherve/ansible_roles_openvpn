@@ -3,7 +3,6 @@
 - debug:
     msg: "************************{{ hostname }}*****************************************"
 
-
 # tasks file for openvpn
 - name: Include variables depending on OS family
   include_vars: " {{ ansible_os_family | default('default') }}.yml"
@@ -12,7 +11,6 @@
   when: ansible_os_family == 'Debian'
 
 - include_tasks: ipForward.yml
-
 
 - include_tasks: servers.yml
   with_items: "{{ vpn_list }}"

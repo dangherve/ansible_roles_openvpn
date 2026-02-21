@@ -2,6 +2,24 @@
 - debug:
     msg: "************************{{ item.name }}*****************************************"
 
+- name: STOP server conf
+  service:
+    name: "openvpn-server@{{ item.name }}"
+    state: stopped
+    enabled: true
+
+- name: REMOVE FILE
+  file:
+    path: "{{ item2 }}"
+    state: absent
+    mode: "0700"
+  with_items:
+    - "/var/log/openvpn/ipp-{{ item.name }}.txt"
+    - "/var/log/openvpn/{{ item.name }}.log"
+  loop_control:
+    loop_var: item2
+
+
 - name: Create PKI directory
   file:
     path: "{{ ovpn_path }}/ca/{{ item.name }}"
@@ -14,7 +32,6 @@
   args:
     chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
     creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki"
-
 
 - name: Build CA
   command: >
@@ -50,7 +67,6 @@
     chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
     creates: "{{ ovpn_path }}/ca/{{ item.name }}/ta.key"
 
-
 - name: Generate TLS auth key
   command: openvpn --genkey --secret ta.key
   args:
@@ -79,6 +95,12 @@
 #    mode: 0644
 #    backup: yes
 #  when: item.ldap.conf is defined
+
+- name: create user-enabled for specific config
+  file:
+    path: "/etc/openvpn/users-enabled/{{ item.name }}"
+    state: directory
+    mode: "0755"
 
 - name: Generate server conf
   template:
