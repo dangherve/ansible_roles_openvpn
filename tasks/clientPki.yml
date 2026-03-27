@@ -1,7 +1,5 @@
-
 - debug:
     msg: "************************{{ item.name }}*****************************************"
-
 
 - name: Generate client certificates
   command: >
@@ -10,13 +8,11 @@
     chdir: "{{ ovpn_path }}/ca/{{ item.name }}"
     creates: "{{ ovpn_path }}/ca/{{ item.name }}/pki/issued/{{ hostname }}.crt"
 
-
 - name: Create client config directory
   file:
     path: "/etc/openvpn/clients/{{ item.name }}"
     state: directory
     mode: "0750"
-
 
 - name: Read CA cert
   slurp:
@@ -55,6 +51,12 @@
     regexp: '^ifconfig-push'
     line: 'ifconfig-push {{ item.ip  }} {{ item.netmask |default("255.255.255.0") }}'
   when: item.ip is defined
+
+- name: create user file
+  file:
+    path:  "/etc/openvpn/users-enabled/{{ item.name }}/{{ hostname }}"
+    state: touch
+  when: item.ip is not defined
 
 - name: block ip in ipp file
   lineinfile:
