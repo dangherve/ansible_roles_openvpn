@@ -8,7 +8,7 @@
     state: stopped
     enabled: true
 
-- name: REMOVE FILE
+- name: remove log file
   file:
     path: "{{ item2 }}"
     state: absent
@@ -18,6 +18,13 @@
     - "/var/log/openvpn/{{ item.name }}.log"
   loop_control:
     loop_var: item2
+
+- name: remove cert
+  file:
+    path: "{{ ovpn_path }}/ca/{{ item.name }}"
+    state: absent
+    mode: "0700"
+  when: vpnReset is defined
 
 
 - name: Create PKI directory
